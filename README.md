@@ -2,7 +2,7 @@
 
 A study planner built with HTML, CSS, and JavaScript. Add your subjects and exam dates, list the topics you need to study, and see how ready you are and how many days are left.
 
-**Live Site:**
+**Live Site:** https://noreentolentino.github.io/exam-planner/
 
 ## Features
 
@@ -22,19 +22,3 @@ Open `index.html` in a browser, or serve the folder with Live Server to try the 
 ## Install on your phone
 
 Open the live link in Chrome or Safari, then choose Add to Home Screen.
-
-## Project structure
-
-```
-exam-planner/
-├── index.html
-├── README.md
-├── manifest.webmanifest
-├── sw.js
-├── icons/
-├── css/style.css
-└── js/
-    ├── app.js
-    ├── render.js
-    └── store.js
-```
