@@ -1,4 +1,5 @@
-let tab = 'Upcoming';
+const FILTERS = ['All', 'Upcoming', 'Past'];
+let filter = 'All';
 
 const button = (act, label, id = '', style = '') =>
   `<button class="btn ${style}" data-act="${act}" data-id="${id}">${label}</button>`;
@@ -16,60 +17,66 @@ function chip(s) {
   return `<span class="chip ${tone}">${label}</span>`;
 }
 
-function subjectRow(s) {
+function card(s) {
   const { done, total } = progress(s);
-  return `<a class="row-card tone-${countdown(s).tone || 'plain'}" href="#${s.id}">${ring(s)}
-    <div><h2>${esc(s.name)}</h2>${chip(s)}<p>${fmtDate(s.date)}, ${done} of ${total} topics</p></div></a>`;
+  return `<a class="card lift tone-${countdown(s).tone || 'plain'}" href="#${s.id}">${ring(s)}
+    <div><h2>${esc(s.name)}</h2>${chip(s)}<p>${fmtDate(s.date)}, ${done} of ${total} topics done</p></div></a>`;
 }
 
 function renderHome() {
   const topics = db.flatMap((s) => s.topics);
   const done = topics.filter((t) => t.done).length;
   const next = db.filter((s) => !isPast(s)).sort(byDate)[0];
+  const stats = [
+    ['Subjects', db.length],
+    ['Next exam', next ? `${esc(next.name)}<small>${countdown(next).label}</small>` : 'None'],
+    ['Overall readiness', `${topics.length ? Math.round((done / topics.length) * 100) : 0}%`],
+    ['Topics done', `${done} / ${topics.length}`],
+  ];
+  $('summary').innerHTML = stats
+    .map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`)
+    .join('');
+  $('filters').innerHTML = FILTERS.map(
+    (f) => `<button class="pill ${f === filter ? 'on' : ''}" data-act="filter" data-id="${f}">${f}</button>`,
+  ).join('');
 
-  $('today').textContent = new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' });
-  $('summary').innerHTML = `<div class="hero"><small>Next exam</small>
-      ${next ? `<h2>${esc(next.name)}</h2><strong>${countdown(next).label}</strong><p>${fmtDate(next.date)}</p>` : '<h2>Nothing scheduled</h2><p>Tap + to add a subject.</p>'}</div>
-    <div class="tiles">
-      <div class="tile"><span>Readiness</span><strong>${topics.length ? Math.round((done / topics.length) * 100) : 0}%</strong></div>
-      <div class="tile"><span>Topics done</span><strong>${done} / ${topics.length}</strong></div>
-    </div>`;
-
-  document.querySelectorAll('.tab').forEach((el) => el.classList.toggle('on', el.dataset.id === tab));
-  const shown = db.filter((s) => (tab === 'Past') === isPast(s)).sort(byDate);
-  const message = db.length ? `No ${tab.toLowerCase()} exams.` : 'No exams yet. Tap + to add your first subject.';
-  $('list').innerHTML = shown.map(subjectRow).join('') || `<p class="empty">${message}</p>`;
+  const shown = db.filter((s) => filter === 'All' || (filter === 'Past') === isPast(s)).sort(byDate);
+  $('list').innerHTML = shown.length
+    ? shown.map(card).join('')
+    : `<div class="empty"><h2>${db.length ? 'Nothing here' : 'No exams yet'}</h2>
+        <p>${db.length ? 'No subject matches this filter.' : 'Add a subject, then list the topics you need to study.'}</p>${button('new', 'New subject', '', 'primary')}</div>`;
 }
 
 function topicRow(topic) {
   const note = topic.note ? `<small>${esc(topic.note)}</small>` : '';
   return `<li class="${topic.done ? 'done' : ''}">
     <label><input type="checkbox" data-topic="${topic.id}" ${topic.done ? 'checked' : ''}><span>${esc(topic.text)}${note}</span></label>
-    <button class="more" data-act="topicMenu" data-id="${topic.id}" aria-label="Topic options">&#8943;</button></li>`;
+    <span class="row-actions">${button('editTopic', 'Edit', topic.id, 'small')}${button('removeTopic', 'Delete', topic.id, 'small')}</span></li>`;
 }
 
 function renderDetail(s) {
   const { done, total } = progress(s);
   const { days } = countdown(s);
-  $('detail').innerHTML = `<header class="appbar">
-      <a class="back" href="#" aria-label="Back">&lsaquo;</a><b>${esc(s.name)}</b>
-      <button class="text-btn" data-act="editSubject" data-id="${s.id}">Edit</button>
-    </header>
-    <div class="detail-body">
-      <div class="summary">${ring(s, 'big')}${chip(s)}
+  $('detail').innerHTML = `<a class="back" href="#">&larr; All subjects</a>
+    <div class="detail-grid">
+      <aside class="card summary">${ring(s, 'big')}<h1>${esc(s.name)}</h1>${chip(s)}
         <div class="days"><strong>${days >= 0 ? days : '-'}</strong><span>${days >= 0 ? 'days to go' : 'exam passed'}</span></div>
-        <p>${fmtDate(s.date)}</p>${s.notes ? `<p class="notes">${esc(s.notes)}</p>` : ''}</div>
-      <h2 class="section">Topics <small>${done} of ${total} done</small></h2>
-      <ul class="items">${s.topics.map(topicRow).join('') || '<li class="empty-row">No topics yet. Add the first one below.</li>'}</ul>
-    </div>
-    <form id="topicForm" class="addbar"><input name="text" placeholder="Add a topic" maxlength="80" required><button class="btn primary">Add</button></form>`;
+        <p>${fmtDate(s.date)}</p><p>${done} of ${total} topics done</p>
+        ${s.notes ? `<p class="notes">${esc(s.notes)}</p>` : ''}
+        <div class="actions">${button('editSubject', 'Edit', s.id)}${button('removeSubject', 'Delete', s.id, 'danger')}</div>
+      </aside>
+      <section class="card">
+        <h2>Topics to study</h2>
+        <ul class="items">${s.topics.map(topicRow).join('') || '<li class="empty-row">No topics yet. Add the first one below.</li>'}</ul>
+        <form id="topicForm" class="add"><input name="text" placeholder="Add a topic" maxlength="80" required><button class="btn primary">Add</button></form>
+      </section>
+    </div>`;
 }
 
 function render() {
   const subject = currentSubject();
   $('home').hidden = !!subject;
   $('detail').hidden = !subject;
-  $('tabbar').hidden = !!subject;
   if (subject) renderDetail(subject);
   else renderHome();
 }

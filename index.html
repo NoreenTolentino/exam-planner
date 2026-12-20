@@ -2,31 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Exams">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exam Planner</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="app">
-    <section id="home" class="screen">
-      <header class="large-title"><p id="today"></p><h1>Exams</h1></header>
-      <div id="summary"></div>
-      <div id="list" class="list"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Exam Planner</a>
+    <button id="newBtn" class="btn primary" type="button">New subject</button>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="page-head">
+        <h1>Your exams</h1>
+        <p>Know what to study and how many days you have left.</p>
+      </div>
+      <div id="summary" class="stats"></div>
+      <div id="filters" class="chips"></div>
+      <div id="list" class="grid"></div>
     </section>
 
-    <section id="detail" class="screen" hidden></section>
-
-    <nav id="tabbar" class="tabbar" aria-label="Exams">
-      <button class="tab" data-act="tab" data-id="Upcoming">Upcoming</button>
-      <button class="plus" data-act="new" aria-label="New subject">+</button>
-      <button class="tab" data-act="tab" data-id="Past">Past</button>
-    </nav>
-  </div>
+    <section id="detail" hidden></section>
+  </main>
 
   <dialog id="dialog"></dialog>
   <div id="toast" class="toast" role="status" hidden></div>

@@ -25,7 +25,6 @@ function popup(html) {
 }
 
 function removeWithUndo(label, remove) {
-  if ($('dialog').open) $('dialog').close();
   const backup = JSON.stringify(db);
   const hash = location.hash;
   remove();
@@ -42,8 +41,7 @@ function subjectForm(id) {
   popup(`<form id="subjectForm" class="stack"><h2>${s ? 'Edit' : 'New'} subject</h2>
     ${field('Subject', `<input name="name" value="${esc(s?.name)}" maxlength="60" required>`)}
     ${field('Exam date', `<input name="date" type="date" value="${s?.date || ''}" required>`)}
-    ${field('Notes (room, coverage, time)', `<input name="notes" value="${esc(s?.notes)}" maxlength="120">`)}${formButtons}
-    ${s ? button('removeSubject', 'Delete subject', s.id, 'danger') : ''}</form>`);
+    ${field('Notes (room, coverage, time)', `<input name="notes" value="${esc(s?.notes)}" maxlength="120">`)}${formButtons}</form>`);
   $('subjectForm').onsubmit = (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
@@ -57,11 +55,6 @@ function subjectForm(id) {
     save();
     toast('Saved');
   };
-}
-
-function topicMenu(id) {
-  popup(`<div class="stack"><h2>${esc(currentSubject().topics.find((t) => t.id === id).text)}</h2>
-    ${button('editTopic', 'Edit topic', id)}${button('removeTopic', 'Delete topic', id, 'danger')}${button('close', 'Cancel')}</div>`);
 }
 
 function topicForm(id) {
@@ -81,12 +74,11 @@ function topicForm(id) {
 const actions = {
   new: () => subjectForm(),
   close: () => $('dialog').close(),
-  tab: (value) => {
-    tab = value;
+  filter: (value) => {
+    filter = value;
     render();
   },
   editSubject: subjectForm,
-  topicMenu,
   editTopic: topicForm,
   removeSubject: (id) =>
     removeWithUndo('Subject deleted', () => {
@@ -120,9 +112,9 @@ document.addEventListener('submit', (e) => {
   $('topicForm').text.focus();
 });
 
+$('newBtn').onclick = () => subjectForm();
 window.onhashchange = () => {
   window.scrollTo(0, 0);
   render();
 };
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
